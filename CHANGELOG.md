@@ -2,6 +2,11 @@
 
 All notable changes to `pi-claude-oauth-adapter` live here.
 
+## Unreleased
+
+- Support Pi 1.12's structured system prompt: strip the XML-wrapped `<docs>` section (and accept the renamed "about the harness itself" heading) while keeping extraction of the older unwrapped format, so docs stay stripped from Anthropic requests and the real docs are reinjected for Pi questions.
+- Normalize the Claude billing header and identity block on the final provider payload inside the adapter's OAuth `streamSimple` instead of in the `before_provider_request` middleware. The caller's `onPayload` (including Pi's middleware chain) runs first and its replacement is honored, then the adapter normalizes the result. This stops rewriting protected attribution system identity during payload middleware (issue #8), and nested requests through the model registry (compaction, summaries, extension `complete` calls) now carry the billing header too.
+
 ## 0.2.2 — 2026-09-14
 
 - Stop blocking every request with `You're out of usage credits`: `extra_usage.disabled_reason` is set on any account that never enabled extra usage, so it no longer creates a usage-exhausted state on its own. Exhaustion now requires a spent or locked primary limit.
